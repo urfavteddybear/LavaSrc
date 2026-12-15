@@ -10,6 +10,7 @@ public class DeezerConfig {
 
 	private String masterDecryptionKey;
 	private String arl;
+	private DeezerRemoteArlConfig remoteArl = new DeezerRemoteArlConfig();
 	private DeezerAudioTrack.TrackFormat[] formats;
 
 	public String getMasterDecryptionKey() {
@@ -26,6 +27,14 @@ public class DeezerConfig {
 
 	public void setArl(String arl) {
 		this.arl = arl;
+	}
+
+	public DeezerRemoteArlConfig getRemoteArl() {
+		return this.remoteArl;
+	}
+
+	public void setRemoteArl(DeezerRemoteArlConfig remoteArl) {
+		this.remoteArl = remoteArl;
 	}
 
 	public DeezerAudioTrack.TrackFormat[] getFormats() {

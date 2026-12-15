@@ -151,7 +151,10 @@ plugins:
       albumLoadLimit: 6 # The number of pages at 300 tracks each
     deezer:
       masterDecryptionKey: "your master decryption key" # the master key used for decrypting the deezer tracks. (yes this is not here you need to get it from somewhere else)
-      arl: "your deezer arl" # the arl cookie used for accessing the deezer api this is not optional anymore
+      arl: "your deezer arl" # the arl cookie used for accessing the deezer api. Required unless remoteArl is set
+      # remoteArl: # fetch the arl from a remote service instead, takes priority over arl
+      #   url: "http://localhost:4417"
+      #   pass: "your service API_TOKEN"
       formats: [ "FLAC", "MP3_320", "MP3_256", "MP3_128", "MP3_64", "AAC_64" ] # the formats you want to use for the deezer tracks. "FLAC", "MP3_320", "MP3_256" & "AAC_64" are only available for premium users and require a valid arl
     yandexmusic:
       accessToken: "your access token" # the token used for accessing the yandex music api. See https://github.com/topi314/LavaSrc#yandex-music
@@ -604,6 +607,10 @@ Use Google.
 <summary>How to get deezer arl cookie</summary>
 
 Use Google to find a guide on how to get the arl cookie. It's not that hard.
+
+Alternatively set `remoteArl.url` (and `remoteArl.pass`) to a service which logs in to your Deezer account and hands out the arl.
+LavaSrc sends `POST <url>/generate` with the `pass` as `Authorization` header and expects `{"token": "..."}` back, where the token is the arl.
+When Deezer no longer accepts the arl, the request is repeated once with `{"invalid_token": "<the expired arl>"}` as body.
 
 </details>
 

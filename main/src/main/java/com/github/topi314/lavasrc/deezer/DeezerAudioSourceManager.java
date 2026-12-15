@@ -78,6 +78,10 @@ public class DeezerAudioSourceManager extends ExtendedAudioSourceManager impleme
 	}
 
 	public DeezerAudioSourceManager(String masterDecryptionKey, @Nullable String arl, @Nullable DeezerAudioTrack.TrackFormat[] formats) {
+		this(masterDecryptionKey, arl, formats, null, null);
+	}
+
+	public DeezerAudioSourceManager(String masterDecryptionKey, @Nullable String arl, @Nullable DeezerAudioTrack.TrackFormat[] formats, @Nullable String remoteArlUrl, @Nullable String remoteArlPass) {
 		if (masterDecryptionKey == null || masterDecryptionKey.isEmpty()) {
 			throw new IllegalArgumentException("Deezer master key must be set");
 		}
@@ -87,7 +91,7 @@ public class DeezerAudioSourceManager extends ExtendedAudioSourceManager impleme
 		}
 
 		this.masterDecryptionKey = masterDecryptionKey;
-		this.tokenTracker = new DeezerTokenTracker(this, arl);
+		this.tokenTracker = new DeezerTokenTracker(this, arl, remoteArlUrl, remoteArlPass);
 		this.formats = formats != null && formats.length > 0 ? formats : DeezerAudioTrack.TrackFormat.DEFAULT_FORMATS;
 		this.httpInterfaceManager = HttpClientTools.createCookielessThreadLocalManager();
 	}

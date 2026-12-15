@@ -100,7 +100,10 @@ public class LavaSrcPlugin implements AudioPlayerManagerConfiguration, SearchMan
 			}
 		}
 		if (sourcesConfig.isDeezer() || lyricsSourcesConfig.isDeezer()) {
-			this.deezer = new DeezerAudioSourceManager(deezerConfig.getMasterDecryptionKey(), deezerConfig.getArl(), deezerConfig.getFormats());
+			this.deezer = new DeezerAudioSourceManager(deezerConfig.getMasterDecryptionKey(), deezerConfig.getArl(), deezerConfig.getFormats(), deezerConfig.getRemoteArl().getUrl(), deezerConfig.getRemoteArl().getPass());
+			if (this.deezer.getTokenTracker().isRemoteArl()) {
+				log.info("Using remote arl service with url \"{}\"", deezerConfig.getRemoteArl().getUrl());
+			}
 		}
 
 		if (sourcesConfig.isYandexMusic() || lyricsSourcesConfig.isYandexMusic()) {

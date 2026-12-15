@@ -59,6 +59,15 @@ public class DeezerAudioTrack extends ExtendedAudioTrack {
 		return String.join(",", strFormats);
 	}
 
+	private static BasicClientCookie createArlCookie(String arl) {
+		var cookie = new BasicClientCookie("arl", arl);
+		cookie.setPath("/");
+		cookie.setSecure(true);
+		cookie.setDomain("deezer.com");
+		cookie.setAttribute("domain", ".deezer.com");
+		return cookie;
+	}
+
 	private Tokens getTokens(HttpInterface httpInterface) throws IOException {
 		var request = new HttpGet(DeezerAudioSourceManager.PRIVATE_API_BASE + "?method=deezer.getUserData&input=3&api_version=1.0&api_token=");
 
@@ -67,7 +76,8 @@ public class DeezerAudioTrack extends ExtendedAudioTrack {
 
 		return new Tokens(
 			json.get("results").get("USER").get("OPTIONS").get("license_token").text(),
-			json.get("results").get("checkForm").text()
+			json.get("results").get("checkForm").text(),
+			json.get("results").get("USER").get("USER_ID").asLong(0)
 		);
 	}
 
@@ -141,8 +151,10 @@ public class DeezerAudioTrack extends ExtendedAudioTrack {
 				log.debug("Failed to parse arl from userData", e);
 			}
 
+			var tokenTracker = this.sourceManager.getTokenTracker();
+			var remoteArl = arl == null && tokenTracker.isRemoteArl();
 			if (arl == null) {
-				arl = this.sourceManager.getTokenTracker().getArl();
+				arl = tokenTracker.getArl();
 			}
 			var cookieStore = new BasicCookieStore();
 			httpInterface.getContext().setCookieStore(cookieStore);
@@ -152,15 +164,18 @@ public class DeezerAudioTrack extends ExtendedAudioTrack {
 					.build()
 			);
 
-			var cookie = new BasicClientCookie("arl", arl);
-			cookie.setPath("/");
-			cookie.setSecure(true);
-			cookie.setDomain("deezer.com");
-			cookie.setAttribute("domain", ".deezer.com");
-			cookieStore.addCookie(cookie);
+			cookieStore.addCookie(createArlCookie(arl));
 
 			// TODO: figure out caching these for the arl provided in the config
 			var tokens = this.getTokens(httpInterface);
+			// deezer answers as anonymous user (id 0) instead of failing when the arl is expired
+			if (remoteArl && tokens.userId == 0) {
+				log.debug("Remote arl is expired, requesting a new one");
+				arl = tokenTracker.fetchRemoteArl(arl);
+				cookieStore.clear();
+				cookieStore.addCookie(createArlCookie(arl));
+				tokens = this.getTokens(httpInterface);
+			}
 			var source = this.getSource(httpInterface, tokens.api, tokens.license);
 			var trackId = source.getFallbackId() != null ? source.getFallbackId() : this.trackInfo.identifier;
 			try (var stream = new DeezerPersistentHttpStream(httpInterface, source.url, source.contentLength, this.getTrackDecryptionKey(trackId))) {
@@ -207,10 +222,12 @@ public class DeezerAudioTrack extends ExtendedAudioTrack {
 	private static class Tokens {
 		public final String license;
 		public final String api;
+		public final long userId;
 
-		private Tokens(String license, String api) {
+		private Tokens(String license, String api, long userId) {
 			this.license = license;
 			this.api = api;
+			this.userId = userId;
 		}
 	}
 
