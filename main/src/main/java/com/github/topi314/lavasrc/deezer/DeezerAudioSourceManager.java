@@ -305,8 +305,10 @@ public class DeezerAudioSourceManager extends ExtendedAudioSourceManager impleme
 			if (!track.get("type").text().equals("track")) {
 				continue;
 			}
-			if (!track.get("readable").asBoolean(false)) {
-				log.debug("Track {} by {} might fail because it is marked as not readable. Available countries: {}", track.get("title").text(), track.get("artist").get("name").safeText(), track.get("available_countries").text());
+			// An unreadable track can't be played, so skip it and let mirroring try the next provider.
+			if (!track.get("readable").asBoolean(true)) {
+				log.debug("Skipping track {} by {} because it is marked as not readable. Available countries: {}", track.get("title").text(), track.get("artist").get("name").safeText(), track.get("available_countries").text());
+				continue;
 			}
 			tracks.add(this.parseTrack(track, preview));
 		}
@@ -408,7 +410,7 @@ public class DeezerAudioSourceManager extends ExtendedAudioSourceManager impleme
 
 	private AudioItem getTrackByISRC(String isrc, boolean preview) throws IOException {
 		var json = this.getJson(PUBLIC_API_BASE + "/track/isrc:" + URLEncoder.encode(isrc, StandardCharsets.UTF_8));
-		if (json == null || json.get("id").isNull()) {
+		if (json == null || json.get("id").isNull() || !json.get("readable").asBoolean(true)) {
 			return AudioReference.NO_TRACK;
 		}
 		return this.parseTrack(json, preview);
