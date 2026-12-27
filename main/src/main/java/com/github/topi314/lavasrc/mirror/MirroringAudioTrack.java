@@ -8,6 +8,7 @@ import com.sedmelluq.discord.lavaplayer.tools.io.PersistentHttpStream;
 import com.sedmelluq.discord.lavaplayer.tools.io.SeekableInputStream;
 import com.sedmelluq.discord.lavaplayer.track.*;
 import com.sedmelluq.discord.lavaplayer.track.playback.LocalAudioTrackExecutor;
+import org.jetbrains.annotations.Nullable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -26,6 +27,14 @@ public abstract class MirroringAudioTrack extends ExtendedAudioTrack {
 	}
 
 	protected abstract InternalAudioTrack createAudioTrack(AudioTrackInfo trackInfo, SeekableInputStream inputStream);
+
+	/**
+	 * Returns the ISRC used to find a mirror. May send a request, so only call this when the track is about to play.
+	 */
+	@Nullable
+	public String getIsrc() {
+		return this.trackInfo.isrc;
+	}
 
 	@Override
 	public void process(LocalAudioTrackExecutor executor) throws Exception {

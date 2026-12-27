@@ -20,6 +20,16 @@ public class SpotifyAudioTrack extends MirroringAudioTrack {
 	}
 
 	@Override
+	public String getIsrc() {
+		var isrc = super.getIsrc();
+		// the partner api does not return isrcs, and one request per track would make big playlists slow to load
+		if ((isrc == null || isrc.isEmpty()) && !this.isLocal()) {
+			return ((SpotifySourceManager) this.sourceManager).fetchIsrc(this.trackInfo.identifier);
+		}
+		return isrc;
+	}
+
+	@Override
 	protected InternalAudioTrack createAudioTrack(AudioTrackInfo trackInfo, SeekableInputStream stream) {
 		return new Mp3AudioTrack(trackInfo, stream);
 	}

@@ -103,10 +103,6 @@ public class SpotifySourceManager extends MirroringAudioSourceManager implements
 		this.preferPartnerApi = preferPartnerApi;
 	}
 
-	private static boolean isNullOrBlank(@Nullable String value) {
-		return value == null || value.trim().isEmpty();
-	}
-
 	public void setPlaylistPageLimit(int playlistPageLimit) {
 		this.playlistPageLimit = playlistPageLimit;
 	}
@@ -650,15 +646,14 @@ public class SpotifySourceManager extends MirroringAudioSourceManager implements
 		return tracks;
 	}
 
+	@Nullable
+	String fetchIsrc(String id) {
+		return this.partnerApiClient.fetchIsrcViaSpClientMetadata(id);
+	}
+
 	private AudioTrack parseTrack(JsonBrowser json, boolean preview) {
 		var isrc = json.get("external_ids").get("isrc").text();
 		var id = json.get("id").text() != null ? json.get("id").text() : "local";
-		if (this.preferPartnerApi && isNullOrBlank(isrc) && !id.equals("local")) {
-			var fallbackIsrc = this.partnerApiClient.fetchIsrcViaSpClientMetadata(id);
-			if (!isNullOrBlank(fallbackIsrc)) {
-				isrc = fallbackIsrc;
-			}
-		}
 		return new SpotifyAudioTrack(
 			new AudioTrackInfo(
 				json.get("name").safeText(),
