@@ -42,11 +42,13 @@ public class DeezerTokenTracker {
 		if (this.remoteArlUrl == null && (arl == null || arl.isEmpty())) {
 			throw new NullPointerException("Deezer arl or remoteArl url must be set");
 		}
-		this.arl = arl;
+		// the remote arl takes priority
+		this.arl = this.remoteArlUrl == null ? arl : null;
 	}
 
 	public String getArl() {
-		if (this.remoteArlUrl == null) {
+		// a remote arl is kept until deezer rejects it, DeezerAudioTrack then fetches a new one
+		if (this.arl != null) {
 			return this.arl;
 		}
 		try {
@@ -82,7 +84,7 @@ public class DeezerTokenTracker {
 			if (remoteArl == null || remoteArl.isEmpty()) {
 				throw new IOException("Remote arl service did not return a token");
 			}
-			// requested for every track, so only log when it changed
+			// the service may hand out the same arl again, so only log when it changed
 			if (!remoteArl.equals(this.arl)) {
 				log.info("Received new arl from remote arl service");
 				this.arl = remoteArl;

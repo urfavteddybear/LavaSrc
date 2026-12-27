@@ -610,7 +610,7 @@ Use Google to find a guide on how to get the arl cookie. It's not that hard.
 
 Alternatively set `remoteArl.url` (and `remoteArl.pass`) to a service which logs in to your Deezer account and hands out the arl.
 LavaSrc sends `POST <url>/generate` with the `pass` as `Authorization` header and expects `{"token": "..."}` back, where the token is the arl.
-When Deezer no longer accepts the arl, the request is repeated once with `{"invalid_token": "<the expired arl>"}` as body.
+The arl is kept in memory. When Deezer no longer accepts it, the request is repeated once with `{"invalid_token": "<the expired arl>"}` as body.
 
 </details>
 
