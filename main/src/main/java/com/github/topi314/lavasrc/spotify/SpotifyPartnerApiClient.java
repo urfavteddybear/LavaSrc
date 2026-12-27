@@ -3,7 +3,7 @@ package com.github.topi314.lavasrc.spotify;
 import com.github.topi314.lavasrc.ExtendedAudioPlaylist;
 import com.github.topi314.lavasrc.LavaSrcTools;
 import com.sedmelluq.discord.lavaplayer.tools.JsonBrowser;
-import com.sedmelluq.discord.lavaplayer.tools.io.HttpInterface;
+import com.sedmelluq.discord.lavaplayer.tools.io.HttpInterfaceManager;
 import com.sedmelluq.discord.lavaplayer.track.AudioItem;
 import com.sedmelluq.discord.lavaplayer.track.AudioReference;
 import com.sedmelluq.discord.lavaplayer.track.AudioTrack;
@@ -35,11 +35,11 @@ public class SpotifyPartnerApiClient {
 	private static final Logger log = LoggerFactory.getLogger(SpotifyPartnerApiClient.class);
 
 	private final SpotifyTokenTracker tokenTracker;
-	private final HttpInterface httpInterface;
+	private final HttpInterfaceManager httpInterfaceManager;
 
-	public SpotifyPartnerApiClient(SpotifyTokenTracker tokenTracker, HttpInterface httpInterface) {
+	public SpotifyPartnerApiClient(SpotifyTokenTracker tokenTracker, HttpInterfaceManager httpInterfaceManager) {
 		this.tokenTracker = tokenTracker;
-		this.httpInterface = httpInterface;
+		this.httpInterfaceManager = httpInterfaceManager;
 	}
 
 	private HttpPost createBaseRequest(SpotifyRequestPayload payload) throws IOException {
@@ -68,7 +68,7 @@ public class SpotifyPartnerApiClient {
 			includePreReleases,
 			includeAuthors,
 			numberOfTopResults));
-		return LavaSrcTools.fetchResponseAsJson(httpInterface, request);
+		return LavaSrcTools.fetchResponseAsJson(this.httpInterfaceManager.getInterface(), request);
 	}
 
 	public List<JsonBrowser> searchTrackItems(String query, int limit) throws IOException {
@@ -106,7 +106,7 @@ public class SpotifyPartnerApiClient {
 
 	public JsonBrowser getRecommendations(String uri) throws IOException {
 		var request = createBaseRequest(SpotifyRequestPayload.forRecommendations(uri));
-		return LavaSrcTools.fetchResponseAsJson(httpInterface, request);
+		return LavaSrcTools.fetchResponseAsJson(this.httpInterfaceManager.getInterface(), request);
 	}
 
 	public List<JsonBrowser> getRecommendationTrackItems(String seedTrackId) throws IOException {
@@ -167,7 +167,7 @@ public class SpotifyPartnerApiClient {
 
 	public JsonBrowser getTrack(String uri) throws IOException {
 		var request = createBaseRequest(SpotifyRequestPayload.forTrack(uri));
-		return LavaSrcTools.fetchResponseAsJson(httpInterface, request);
+		return LavaSrcTools.fetchResponseAsJson(this.httpInterfaceManager.getInterface(), request);
 	}
 
 	@Nullable
@@ -192,7 +192,7 @@ public class SpotifyPartnerApiClient {
 
 	public JsonBrowser getPlaylist(String uri, int offset, int limit) throws IOException {
 		var request = createBaseRequest(SpotifyRequestPayload.forPlaylist(uri, offset, limit));
-		return LavaSrcTools.fetchResponseAsJson(httpInterface, request);
+		return LavaSrcTools.fetchResponseAsJson(this.httpInterfaceManager.getInterface(), request);
 	}
 
 	@Nullable
@@ -250,7 +250,7 @@ public class SpotifyPartnerApiClient {
 
 	public JsonBrowser getAlbum(String id, int offset, int limit) throws IOException {
 		HttpPost request = createBaseRequest(SpotifyRequestPayload.forAlbum(id, offset, limit));
-		return LavaSrcTools.fetchResponseAsJson(httpInterface, request);
+		return LavaSrcTools.fetchResponseAsJson(this.httpInterfaceManager.getInterface(), request);
 	}
 
 	@Nullable
@@ -333,7 +333,7 @@ public class SpotifyPartnerApiClient {
 
 	public JsonBrowser getArtist(String id) throws IOException {
 		var request = createBaseRequest(SpotifyRequestPayload.forArtist(id));
-		return LavaSrcTools.fetchResponseAsJson(httpInterface, request);
+		return LavaSrcTools.fetchResponseAsJson(this.httpInterfaceManager.getInterface(), request);
 	}
 
 	@Nullable
@@ -699,7 +699,7 @@ public class SpotifyPartnerApiClient {
 		}
 
 		try {
-			var json = LavaSrcTools.fetchResponseAsJson(this.httpInterface, request);
+			var json = LavaSrcTools.fetchResponseAsJson(this.httpInterfaceManager.getInterface(), request);
 			return parseIsrcFromSpClientMetadata(json);
 		} catch (Exception e) {
 			log.debug("Failed to fetch ISRC via spclient metadata: {}", e.getMessage());
